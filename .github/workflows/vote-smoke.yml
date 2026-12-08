@@ -1,0 +1,66 @@
+name: Vote Image Smoke Test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  vote-smoke:
+    name: Build and Test Vote Application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Record versions
+        run: |
+          echo "Tested commit: $(git rev-parse HEAD)"
+          docker version
+          curl --version | head -n 1
+
+      - name: Build Vote Docker image
+        run: docker build -t vote-smoke -f ./vote/Dockerfile ./vote
+
+      - name: Start Vote container
+        run: docker run -d --name vote-test -p 127.0.0.1:18080:80 vote-smoke
+
+      - name: Test HTTP response
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for attempt in $(seq 1 30); do
+            if ! docker inspect --format '{{.State.Running}}' vote-test | grep -qx true; then
+              echo "ERROR: Container stopped unexpectedly"
+              exit 1
+            fi
+
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:18080/ || true)
+
+            if [ "$status" = "200" ]; then
+              echo "PASS: Vote application returned HTTP 200"
+              exit 0
+            fi
+
+            echo "Attempt $attempt/30: HTTP $status"
+            sleep 2
+          done
+
+          echo "FAIL: Application did not return HTTP 200"
+          exit 1
+
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs vote-test || true
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f vote-test || true
