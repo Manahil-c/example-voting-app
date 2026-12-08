@@ -103,7 +103,7 @@ The workflow uses a GitHub-hosted Ubuntu 24.04 runner
 
 Status: PASSED
 
-GitHub Actions run: https://github.com/Manahil-c/example-voting-app/actions/runs/48090507437
+GitHub Actions run: [https://github.com/Manahil-c/example-voting-app/actions/runs/48090507437](context:other?url=https%3A%2F%2Fgithub.com%2FManahil-c%2Fexample-voting-app%2Factions%2Fruns%2F48090507437)
 
 Observed output:
 
@@ -165,10 +165,10 @@ The workflow:
 ### Assessment Information
 Repository
 
-https://github.com/Manahil-c/example-voting-app
+[https://github.com/Manahil-c/example-voting-app](context:other?url=https%3A%2F%2Fgithub.com%2FManahil-c%2Fexample-voting-app)
 Pull Request
 
-https://github.com/Manahil-c/example-voting-app/pull/1
+[https://github.com/Manahil-c/example-voting-app/pull/1](context:other?url=https%3A%2F%2Fgithub.com%2FManahil-c%2Fexample-voting-app%2Fpull%2F1)
 Assessment Baseline
 
 63e9150ca17af4ed05880d4245e486481f73fcb4
@@ -200,4 +200,7 @@ The initial pull-request smoke test completed successfully.
 
 The Docker image built, the container started, and the application returned HTTP 200.
 The test container was removed after execution.
+
+
+
 
