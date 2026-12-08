@@ -65,7 +65,7 @@ example of the various types of pieces and languages you might see (queues, pers
 deal with them in Docker at a basic level.
 
 
-## DevOps Assessment: Vote Docker Image Smoke Test
+#DevOps Assessment: Vote Docker Image Smoke Test
 ### Objective
 
 The objective of this assessment is to implement a reliable GitHub Actions pull-request check for the Vote application.
