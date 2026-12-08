@@ -1,4 +1,4 @@
-# Example Voting App
+<img width="1220" height="2268" alt="image" src="https://github.com/user-attachments/assets/9f8fd81b-819f-4b4c-a74b-ddc9c232d778" /># Example Voting App
 
 A simple distributed application running across multiple Docker containers.
 
@@ -63,3 +63,82 @@ The voting application only accepts one vote per client browser. It does not reg
 This isn't an example of a properly architected perfectly designed distributed app... it's just a simple
 example of the various types of pieces and languages you might see (queues, persistent data, etc), and how to
 deal with them in Docker at a basic level.
+
+
+**DevOps Assessment: Vote Docker Image Smoke Test**
+**Objective**
+
+This GitHub Actions workflow verifies that the Vote application Docker image builds successfully, starts in a container, and serves its root webpage with HTTP 200.
+
+**Workflow**
+
+File: .github/workflows/vote-smoke.yml
+
+The workflow runs automatically when a pull request is opened, reopened, or updated.
+
+It performs the following steps:
+
+    Checks out the pull request code.
+    Builds the existing ./vote/Dockerfile using ./vote as context.
+    Starts a container from the newly built image.
+    Maps container port 80 to host port 18080.
+    Sends an HTTP GET request to /.
+    Retries up to 30 times while the application starts.
+    Passes only when the application returns HTTP 200.
+    Displays container logs if the test fails.
+    Removes the test container after execution.
+
+**Test Results**
+
+Status: PASSED
+
+GitHub Actions run: https://github.com/Manahil-c/example-voting-app/actions/runs/48090507437
+
+Observed output:
+
+Attempt 1/30: HTTP 000
+PASS: Vote application returned HTTP 200
+
+The first request could not connect because the application was not ready. The retry mechanism allowed the application to start before successfully receiving HTTP 200.
+
+**How to Rerun**
+
+    Open the repository's Actions tab.
+    Select "Vote Image Smoke Test".
+    Open the relevant workflow run.
+    Select "Re-run jobs" if available.
+
+Alternatively, push another commit to the open pull request to trigger the workflow again.
+
+**Limitations**
+
+This smoke test only verifies that the Vote application starts and serves its root webpage.
+
+It does not verify vote submission, Redis connectivity, database operations, or the complete application stack.
+
+**Assessment Information**
+
+Baseline commit: 63e9150ca17af4ed05880d4245e486481f73fcb4
+
+Initial workflow commit: edcbd980686a739b1c8b3a98aa575399644f5a0d
+
+Runner: ubuntu-24.04
+
+GitHub Actions checkout: actions/checkout@v4
+
+Git version observed in CI: 2.56.1
+
+Docker Client version: 28.0.4
+
+Docker Server version: 28.0.4
+
+Docker API version: 1.48
+
+curl version: 8.5.0
+
+Git version: 2.56.1
+
+Successful CI checkout commit: b501b58c70928e6e08ec132976dfeef3cf006fd2
+PR branch commit tested: edcbd980686a739b1c8b3a98aa575399644f5a0d
+No deployment credentials or application secrets are required. The workflow does not publish Docker images or deploy infrastructure.
+
