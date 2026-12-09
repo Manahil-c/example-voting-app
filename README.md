@@ -65,13 +65,13 @@ example of the various types of pieces and languages you might see (queues, pers
 deal with them in Docker at a basic level.
 
 
-DevOps Assessment: Vote Docker Image Smoke Test
-Overview
+# DevOps Assessment: Vote Docker Image Smoke Test
+## Overview
 
 This assessment adds a GitHub Actions pull-request check to verify that the Vote application's Docker image builds successfully, starts in a container, and serves its root page with HTTP 200.
 
-Workflow: .github/workflows/vote-smoke.yml
-Implementation
+## Workflow: .github/workflows/vote-smoke.yml
+## Implementation
 
 The workflow runs on pull_request using a GitHub-hosted ubuntu-24.04 runner.
 
@@ -89,13 +89,14 @@ It performs the following steps:
     Removes the test container after execution.
 
 The job fails if the container exits unexpectedly or HTTP 200 is not received within the retry window.
-Test Results
 
-Status: PASSED
+## Test Results
+
+### Status: PASSED
 
 View successful GitHub Actions run
 
-Observed output:
+### Observed output:
 
 Attempt 1/30: HTTP 000
 PASS: Vote application returned HTTP 200
@@ -103,15 +104,16 @@ PASS: Vote application returned HTTP 200
 The first request did not receive an HTTP response because the application was still starting.
 
 The retry mechanism allowed the application to become ready and successfully return HTTP 200.
-How to Rerun
 
-GitHub Actions:
+## How to Rerun
+
+### GitHub Actions:
 
 Open the Actions tab, select "Vote Image Smoke Test", and rerun the job.
 
 Alternatively, push another commit to the open pull request.
 
-Local Docker test:
+### Local Docker test:
 
 Run the following commands from the repository root:
 
@@ -126,14 +128,15 @@ docker logs vote-test
 docker rm -f vote-test
 
 The HTTP request should return status 200. Retry the request if the application is still starting.
-Limitations
+
+## Limitations
 
 This smoke test verifies only that the Vote application starts and serves its root page.
 
 It does not test vote submission, Redis connectivity, or the complete application stack.
-Security
+## Security
 
-The workflow:
+## The workflow:
 
     Uses the pull_request trigger.
     Requires only contents: read permission.
@@ -142,21 +145,21 @@ The workflow:
     Does not deploy external infrastructure.
     Removes the test container after execution.
 
-Assessment Details
+## Assessment Details
 
-Assessment baseline:
+### Assessment baseline:
 
 63e9150ca17af4ed05880d4245e486481f73fcb4
 
-Initial workflow commit:
+### Initial workflow commit:
 
 edcbd980686a739b1c8b3a98aa575399644f5a0d
 
-Verified PR branch commit:
+## Verified PR branch commit:
 
 529d8c0 (short SHA at the verified run)
 
-Successful CI checkout commit:
+## Successful CI checkout commit:
 
 1f560374d70ffc5030f7818ad141c61b3add5bfa
 
@@ -170,7 +173,8 @@ Docker API	1.48
 curl	8.5.0
 Git	2.56.1
 Checkout Action	actions/checkout@v4
-Submission Links
+
+## Submission Links
 
 Pull Request: https://github.com/Manahil-c/example-voting-app/pull/1
 Successful CI Run: https://github.com/Manahil-c/example-voting-app/actions/runs/48114433904
