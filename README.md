@@ -1,4 +1,4 @@
-<img width="1220" height="2268" alt="image" src="https://github.com/user-attachments/assets/9f8fd81b-819f-4b4c-a74b-ddc9c232d778" /># Example Voting App
+# Example Voting App
 
 A simple distributed application running across multiple Docker containers.
 
