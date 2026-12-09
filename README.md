@@ -65,192 +65,115 @@ example of the various types of pieces and languages you might see (queues, pers
 deal with them in Docker at a basic level.
 
 
-
 DevOps Assessment: Vote Docker Image Smoke Test
+Overview
 
-## 1. Assessment Objective
+This assessment adds a GitHub Actions pull-request check to verify that the Vote application's Docker image builds successfully, starts in a container, and serves its root page with HTTP 200.
 
-The objective of this assessment was to implement a reliable GitHub Actions pull-request check for the Vote application.
+Workflow: .github/workflows/vote-smoke.yml
+Implementation
 
-The workflow verifies that the Docker image:
+The workflow runs on pull_request using a GitHub-hosted ubuntu-24.04 runner.
 
-- Builds successfully.
-- Starts inside a Docker container.
-- Serves the root webpage.
-- Returns HTTP 200 within a bounded timeout.
+It performs the following steps:
 
-A successful Docker build alone does not count as a successful test. The application must also start correctly and respond successfully to an HTTP request.
+    Checks out the pull request code.
+    Builds the existing ./vote/Dockerfile using ./vote as the build context.
+    Builds the Dockerfile's default final application image.
+    Starts a container from the newly built image.
+    Maps container port 80 to host port 18080.
+    Sends an HTTP GET request to /.
+    Retries up to 30 times while the application starts.
+    Passes only when HTTP 200 is received.
+    Prints container logs on failure.
+    Removes the test container after execution.
 
-## 2. GitHub Actions Workflow
+The job fails if the container exits unexpectedly or HTTP 200 is not received within the retry window.
+Test Results
 
-**Workflow File:** `.github/workflows/vote-smoke.yml`
+Status: PASSED
 
-The workflow runs automatically whenever a pull request is:
+View successful GitHub Actions run
 
-- Opened.
-- Reopened.
-- Updated with new commits.
+Observed output:
 
-It uses a GitHub-hosted Ubuntu 24.04 runner to execute the Docker build and application smoke test.
-
-## 3. Workflow Execution Steps
-
-The GitHub Actions workflow performs the following steps:
-
-1. **Checkout the Repository:** Uses `actions/checkout@v4` to check out the pull request code.
-2. **Build the Docker Image:** Builds the existing `./vote/Dockerfile` using `./vote` as the build context.
-3. **Start the Container:** Runs a container using the newly built Docker image.
-4. **Configure Port Mapping:** Maps container port `80` to host port `18080`.
-5. **Perform HTTP Smoke Test:** Sends an HTTP GET request to `http://localhost:18080/`.
-6. **Retry Until Ready:** Retries the HTTP request up to 30 times while the application starts.
-7. **Validate HTTP Response:** Passes only when the application returns HTTP status code `200`.
-8. **Display Logs on Failure:** Prints Docker container logs if the smoke test fails.
-9. **Clean Up:** Removes the test container after execution.
-
-## 4. Smoke Test Results
-
-**Status: PASSED**
-
-**GitHub Actions Run:**  
-[View Successful GitHub Actions Run](https://github.com/Manahil-c/example-voting-app/actions/runs/48090507437)
-
-### Observed Output
-
-```text
 Attempt 1/30: HTTP 000
 PASS: Vote application returned HTTP 200
-```
 
-The workflow successfully verified that the Vote application could start inside a Docker container and serve its root webpage.
+The first request did not receive an HTTP response because the application was still starting.
 
-The final HTTP response was `200`, confirming that the application was accessible through the configured host port.
+The retry mechanism allowed the application to become ready and successfully return HTTP 200.
+How to Rerun
 
-## 5. Explanation of HTTP 000 and Retry Mechanism
+GitHub Actions:
 
-During the initial smoke test, the first HTTP request returned:
+Open the Actions tab, select "Vote Image Smoke Test", and rerun the job.
 
-```text
-Attempt 1/30: HTTP 000
-```
+Alternatively, push another commit to the open pull request.
 
-HTTP 000 is not an actual HTTP response status code. It indicates that the request did not establish a successful HTTP connection.
+Local Docker test:
 
-This happened while the application was still starting inside the Docker container.
+Run the following commands from the repository root:
 
-Instead of immediately failing the workflow, the smoke test retried the request.
+docker build -t vote-smoke -f ./vote/Dockerfile ./vote
 
-After the application became ready, the workflow successfully received:
+docker run -d --name vote-test -p 127.0.0.1:18080:80 vote-smoke
 
-```text
-PASS: Vote application returned HTTP 200
-```
+curl -i http://127.0.0.1:18080/
 
-This demonstrates why retry logic is important in container-based CI testing. Applications may require additional startup time before they become available to accept HTTP requests.
+docker logs vote-test
 
-## 6. How to Rerun the Workflow
+docker rm -f vote-test
 
-The workflow can be executed again through GitHub Actions:
+The HTTP request should return status 200. Retry the request if the application is still starting.
+Limitations
 
-1. Open the [example-voting-app repository](https://github.com/Manahil-c/example-voting-app).
-2. Navigate to the **Actions** tab.
-3. Select **Vote Image Smoke Test**.
-4. Open the relevant workflow run.
-5. Select **Re-run jobs**, if available.
+This smoke test verifies only that the Vote application starts and serves its root page.
 
-Alternatively, push another commit to the open pull request to trigger the workflow again.
+It does not test vote submission, Redis connectivity, or the complete application stack.
+Security
 
-## 7. Troubleshooting
+The workflow:
 
-If the smoke test fails, the following checks can help identify the issue:
+    Uses the pull_request trigger.
+    Requires only contents: read permission.
+    Requires no application secrets.
+    Does not publish Docker images.
+    Does not deploy external infrastructure.
+    Removes the test container after execution.
 
-- **Docker Image Build:** Verify that the image builds successfully using the existing Dockerfile and build context.
-- **Container Startup:** Confirm that the Docker container starts successfully.
-- **Container Logs:** Review the logs to identify application startup errors or runtime issues.
-- **Application Port:** Confirm that the application is listening on port `80` inside the container.
-- **HTTP Response:** Verify that `http://localhost:18080/` returns HTTP 200.
-- **Application Readiness:** Check whether the application requires additional startup time.
+Assessment Details
 
-The workflow automatically prints container logs when the smoke test fails.
+Assessment baseline:
 
-## 8. Limitations
+63e9150ca17af4ed05880d4245e486481f73fcb4
 
-This smoke test verifies only the basic runtime availability of the Vote application.
+Initial workflow commit:
 
-It confirms that:
+edcbd980686a739b1c8b3a98aa575399644f5a0d
 
-- The Docker image builds successfully.
-- The container starts.
-- The application serves its root webpage.
-- The root endpoint returns HTTP 200.
+Verified PR branch commit:
 
-However, this test does not verify the complete functionality of the voting application.
+529d8c0 (short SHA at the verified run)
 
-The following areas are outside the scope of this assessment:
+Successful CI checkout commit:
 
-- Vote submission functionality.
-- Redis connectivity.
-- Database operations.
-- Complete application-stack integration.
-- End-to-end voting workflows.
-- Application performance and load testing.
+1f560374d70ffc5030f7818ad141c61b3add5bfa
 
-Additional integration and end-to-end tests would be required to validate these functionalities.
+The CI checkout commit represents GitHub's temporary pull-request merge revision.
+Tool Versions
+Tool	Version
+Runner	ubuntu-24.04
+Docker Client	28.0.4
+Docker Server	28.0.4
+Docker API	1.48
+curl	8.5.0
+Git	2.56.1
+Checkout Action	actions/checkout@v4
+Submission Links
 
-## 9. Security and CI Constraints
-
-The workflow follows the assessment's CI and security requirements:
-
-- Uses the `pull_request` trigger.
-- Runs on a standard GitHub-hosted Ubuntu 24.04 runner.
-- Requires only read access to repository contents.
-- Does not require deployment credentials.
-- Does not use application secrets.
-- Does not publish Docker images.
-- Does not deploy infrastructure.
-- Removes the test container after execution.
-
-## 10. Assessment Information
-
-| Item | Details |
-|---|---|
-| Repository | [example-voting-app](https://github.com/Manahil-c/example-voting-app) |
-| Pull Request | [Pull Request #1](https://github.com/Manahil-c/example-voting-app/pull/1) |
-| Workflow | `.github/workflows/vote-smoke.yml` |
-| Assessment Baseline | `63e9150ca17af4ed05880d4245e486481f73fcb4` |
-| Initial Workflow Commit | `edcbd980686a739b1c8b3a98aa575399644f5a0d` |
-| Successful CI Checkout Commit | `b501b58c70928e6e08ec132976dfeef3cf006fd2` |
-| Tested PR Branch Commit | `edcbd980686a739b1c8b3a98aa575399644f5a0d` |
-
-The successful GitHub Actions run checked out the pull-request merge commit identified above.
-
-## 11. Tool Versions
-
-| Tool | Version |
-|---|---|
-| GitHub Runner | `ubuntu-24.04` |
-| Docker Client | `28.0.4` |
-| Docker Server | `28.0.4` |
-| Docker API | `1.48` |
-| curl | `8.5.0` |
-| Git | `2.56.1` |
-| GitHub Checkout Action | `actions/checkout@v4` |
-
-## 12. Verification and Conclusion
-
-The initial pull-request smoke test completed successfully.
-
-The Docker image was built, the container was started, and the application successfully served its root webpage.
-
-Although the initial HTTP request returned `HTTP 000` during application startup, the retry mechanism allowed the application to become ready and successfully return HTTP 200.
-
-**Final Assessment Result: PASSED**
-
-This implementation demonstrates practical experience with Docker, GitHub Actions, CI automation, container lifecycle management, HTTP health verification, retry logic, and automated troubleshooting.
-
-
-The Docker image built, the container started, and the application returned HTTP 200.
-The test container was removed after execution.
-
+Pull Request: https://github.com/Manahil-c/example-voting-app/pull/1
+Successful CI Run: https://github.com/Manahil-c/example-voting-app/actions/runs/48114433904
 
 
 
